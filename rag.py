@@ -37,32 +37,50 @@ vector_store = None
 # Function: Initialize LLM, Embeddings, VectorDB
 # ----------------------------
 def initializing_componets():
+    """
+    Initializes LLM, embeddings, and vector store.
+    Auto-detects if running locally or on Streamlit Cloud.
+    Uses in-memory mode on cloud to avoid Chroma write errors.
+    """
     global llm, vector_store
 
-    # Initialize LLM and Embeddings
+    # Initialize LLM
     if llm is None:
-        llm = ChatGroq(model="llama-3.3-70b-versatile", temperature=0.7, max_tokens=500)
+        llm = ChatGroq(
+            model="llama-3.3-70b-versatile",
+            temperature=0.7,
+            max_tokens=500
+        )
 
+    # Initialize embeddings
     embeddings = HuggingFaceEmbeddings(
         model_name=EMBEDDING_MODEL,
         model_kwargs={"trust_remote_code": True}
     )
 
-    # --- Auto-detect environment ---
-    if os.environ.get("STREAMLIT_RUNTIME") or os.environ.get("DEPLOYMENT") == "cloud":
-        # Streamlit Cloud → use temporary writable directory
-        persist_dir = tempfile.mkdtemp()
+    # Detect environment
+    running_on_cloud = (
+        os.environ.get("STREAMLIT_RUNTIME")
+        or "mount/src" in str(Path(__file__).resolve())
+    )
+
+    if running_on_cloud:
+        # ✅ Use in-memory Chroma (no files, no writes)
+        print("[INFO] Running on Streamlit Cloud — using in-memory Chroma.")
+        vector_store = Chroma(
+            collection_name=COLLECTION_NAME,
+            embedding_function=embeddings
+        )
     else:
-        # Local dev → keep persistent vectorstore
-        persist_dir = str(VECTORSTORE_DIR)
-    
-    # Initialize or Load Vector Store
-    if vector_store is None:
+        # ✅ Local persistent storage (keeps data between runs)
+        print("[INFO] Running locally — using persistent Chroma.")
+        VECTORSTORE_DIR.mkdir(parents=True, exist_ok=True)
         vector_store = Chroma(
             collection_name=COLLECTION_NAME,
             embedding_function=embeddings,
-            persist_directory=persist_dir
+            persist_directory=str(VECTORSTORE_DIR)
         )
+
 
 # ----------------------------
 # Function: Reset Vector Store
