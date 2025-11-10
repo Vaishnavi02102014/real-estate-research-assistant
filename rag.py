@@ -4,6 +4,7 @@ from pathlib import Path
 import shutil
 import os
 import time
+import tempfile
 
 from langchain_community.document_loaders import WebBaseLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
@@ -47,12 +48,20 @@ def initializing_componets():
         model_kwargs={"trust_remote_code": True}
     )
 
+    # --- Auto-detect environment ---
+    if os.environ.get("STREAMLIT_RUNTIME") or os.environ.get("DEPLOYMENT") == "cloud":
+        # Streamlit Cloud → use temporary writable directory
+        persist_dir = tempfile.mkdtemp()
+    else:
+        # Local dev → keep persistent vectorstore
+        persist_dir = str(VECTORSTORE_DIR)
+    
     # Initialize or Load Vector Store
     if vector_store is None:
         vector_store = Chroma(
             collection_name=COLLECTION_NAME,
             embedding_function=embeddings,
-            persist_directory=str(VECTORSTORE_DIR)
+            persist_directory=persist_dir
         )
 
 # ----------------------------
