@@ -1,16 +1,26 @@
+# --- Core ---
 streamlit
+python-dotenv
+requests
+beautifulsoup4
+
+# --- LangChain ecosystem ---
 langchain
 langchain-core
 langchain-community
 langchain-chroma
 langchain-groq
 langchain-huggingface
-python-dotenv
-beautifulsoup4
-requests
-tiktoken
-chromadb
-unstructured
+
+# --- NLP & Embeddings ---
 sentence-transformers
 transformers
 torch
+tiktoken
+
+# --- Vector DB & Parsing ---
+chromadb
+unstructured
+
+# --- Optional but useful (for clean console output/logs) ---
+faiss-cpu
