@@ -16,10 +16,10 @@
 
 ---
 
-<!-- ## 🌐 Live Demo
-🔗 [Try the Real Estate Research Assistant](https://real-estate-research-assistant-jgtjw2vhgtqseqm7apprnav.streamlit.app)
+## 🌐 Live Demo
+🔗 [Try the Real Estate Research Assistant](https://real-estate-research-assistant-6ngs7r9ut6zgp92bcrhxmu.streamlit.app/)
 
---- -->
+---
 ## 🌍 Overview
 
 The **Real Estate Research Assistant** is an AI-based research system that processes web data related to **real estate**, such as property reports, investment articles, or housing news.  
